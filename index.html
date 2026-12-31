@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Баница с късмети</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; overflow-x: hidden; max-width: 100%; }
+  body {
+    font-family: "Nunito", system-ui, sans-serif;
+    color: #14532d;
+    background:
+      radial-gradient(900px 520px at 50% -120px, #ffffff 0%, rgba(255,255,255,0) 70%),
+      radial-gradient(700px 500px at 110% 30%, #ffe4e6 0%, rgba(255,228,230,0) 60%),
+      radial-gradient(700px 500px at -10% 55%, #d1fae5 0%, rgba(209,250,229,0) 60%),
+      linear-gradient(180deg, #f2fbf4 0%, #ffffff 45%, #fdf3f3 100%);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+
+  /* ---------- сняг ---------- */
+  #snow { position: fixed; top: 0; left: 0; right: 0; height: 100dvh; pointer-events: none; z-index: 1; overflow: hidden; }
+  .flake {
+    position: absolute; top: -12px; border-radius: 50%;
+    background: #fff; box-shadow: 0 0 6px rgba(148,197,170,.55);
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    to { transform: translate3d(var(--drift), 108dvh, 0); }
+  }
+
+  /* ---------- гирлянда с лампички ---------- */
+  .garland { position: relative; z-index: 3; width: calc(100% - 10px); margin: 0 auto; display: block; overflow: hidden; }
+  .bulb { animation: twinkle 1.6s ease-in-out infinite alternate; transform-origin: center; transform-box: fill-box; }
+  @keyframes twinkle {
+    from { opacity: .45; }
+    to   { opacity: 1; }
+  }
+
+  main {
+    position: relative; z-index: 2;
+    max-width: 600px; margin: 0 auto;
+    padding: 0 18px 34px;
+    text-align: center;
+  }
+
+  .year-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 2px; padding: 5px 16px;
+    background: #fff; border: 2px solid #bbf7d0; border-radius: 999px;
+    font-weight: 900; letter-spacing: .14em; font-size: 14px; color: #b91c1c;
+    box-shadow: 0 4px 14px rgba(22,101,52,.10);
+  }
+  .year-badge svg { width: 17px; height: 17px; }
+
+  h1 {
+    font-family: "Marck Script", cursive;
+    font-weight: 400;
+    font-size: clamp(46px, 12.5vw, 72px);
+    line-height: 1.08;
+    margin: 8px 0 2px;
+    color: #166534;
+    text-shadow: 0 2px 0 #fff, 0 6px 18px rgba(22,101,52,.18);
+  }
+  h1 .red { color: #dc2626; }
+  .subtitle {
+    margin: 4px auto 0; max-width: 420px;
+    font-size: clamp(16px, 4.4vw, 19px); font-weight: 700; color: #3f6212;
+    line-height: 1.45;
+  }
+  .subtitle b { color: #b91c1c; }
+
+  /* ---------- сцена с баницата ---------- */
+  .stage {
+    position: relative;
+    width: min(88vw, 470px);
+    margin: 18px auto 0;
+    aspect-ratio: 1 / 1.04;
+  }
+  /* бродирана кърпа под тавата */
+  .cloth {
+    position: absolute; inset: 4% 0 0;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 26px, rgba(220,38,38,.10) 26px 28px),
+      repeating-linear-gradient(90deg, transparent 0 26px, rgba(22,163,74,.10) 26px 28px),
+      #fffdf7;
+    border: 3px solid #fecaca;
+    outline: 3px dashed #86efac; outline-offset: -12px;
+    border-radius: 26px;
+    transform: rotate(-2deg);
+    box-shadow: 0 18px 38px rgba(22,101,52,.16);
+  }
+  .tray-wrap { position: absolute; inset: 0; }
+  #banitsa { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: manipulation; }
+  .wedge { transition: filter .35s ease; }
+  .wedge.winner { filter: brightness(1.16) saturate(1.25) drop-shadow(0 0 10px rgba(220,38,38,.75)); }
+  .slip-paper { transition: filter .35s ease; }
+  .slip-paper.winner { filter: drop-shadow(0 0 7px rgba(220,38,38,.9)); }
+
+  /* чинийка отпред — твоето парче */
+  .plate {
+    position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%);
+    width: 118px; height: 40px; border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 38%, #ffffff 0 42%, #dcfce7 58%, #86efac 78%, #16a34a 100%);
+    border: 3px solid #dc2626;
+    box-shadow: 0 8px 16px rgba(22,101,52,.25);
+    z-index: 4;
+  }
+  .plate::after {
+    content: "твоето парче";
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: 12.5px; font-weight: 900; letter-spacing: .04em; color: #166534;
+    padding-bottom: 6px;
+  }
+  .pointer {
+    position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%);
+    z-index: 4; width: 0; height: 0;
+    border-left: 13px solid transparent; border-right: 13px solid transparent;
+    border-bottom: 20px solid #dc2626;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.25));
+  }
+
+  /* детелинки около тавата */
+  .corner-clover { position: absolute; z-index: 5; pointer-events: none; filter: drop-shadow(0 3px 5px rgba(22,101,52,.3)); }
+  .cc1 { width: 54px; top: -8px; left: -6px; transform: rotate(-18deg); }
+  .cc2 { width: 42px; top: 6px; right: -2px; transform: rotate(24deg); }
+  .cc3 { width: 38px; bottom: 26px; left: -8px; transform: rotate(12deg); }
+  .cc4 { width: 48px; bottom: 14px; right: -8px; transform: rotate(-26deg); }
+  .berry { position: absolute; z-index: 5; width: 15px; height: 15px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #fca5a5, #dc2626 55%, #991b1b);
+    box-shadow: 0 3px 6px rgba(153,27,27,.35); pointer-events: none; }
+
+  /* ---------- таймер 3-2-1 преди късмета ---------- */
+  .countdown {
+    position: absolute; inset: 0; z-index: 6;
+    display: grid; place-items: center;
+    pointer-events: none;
+    opacity: 0; transition: opacity .25s ease;
+  }
+  .countdown.show { opacity: 1; }
+  .countdown-num {
+    display: grid; place-items: center;
+    width: clamp(128px, 34vw, 168px); height: clamp(128px, 34vw, 168px);
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 38%, rgba(255,255,255,.96), rgba(240,253,244,.88) 72%);
+    border: 5px solid #16a34a;
+    outline: 4px dashed #fca5a5; outline-offset: -14px;
+    box-shadow: 0 18px 38px rgba(22,101,52,.35);
+    font-size: clamp(76px, 20vw, 104px); font-weight: 900; line-height: 1;
+    color: #dc2626;
+    text-shadow: 0 3px 0 #fff, 0 7px 18px rgba(185,28,28,.35);
+    padding-bottom: 8px;
+  }
+  .countdown-num.pop { animation: countPop .95s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes countPop {
+    0%   { transform: scale(.55) rotate(-6deg); opacity: 0; }
+    28%  { transform: scale(1.12) rotate(2deg); opacity: 1; }
+    55%  { transform: scale(1) rotate(0deg); opacity: 1; }
+    82%  { transform: scale(1.04); opacity: 1; }
+    100% { transform: scale(1.18); opacity: .25; }
+  }
+
+  /* ---------- бутон ---------- */
+  .btn {
+    margin-top: 30px;
+    font-family: inherit; font-size: clamp(19px, 5.4vw, 23px); font-weight: 900;
+    color: #fff; letter-spacing: .02em;
+    background: linear-gradient(180deg, #ef4444, #b91c1c);
+    border: 3px solid #fff; border-radius: 999px;
+    padding: 15px 42px; min-height: 60px; cursor: pointer;
+    box-shadow: 0 10px 24px rgba(185,28,28,.38), inset 0 2px 0 rgba(255,255,255,.45);
+    transition: transform .12s ease, box-shadow .12s ease, background .2s ease;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn.spinning { background: linear-gradient(180deg, #22c55e, #15803d); box-shadow: 0 10px 24px rgba(21,128,61,.38), inset 0 2px 0 rgba(255,255,255,.45); }
+  .btn:disabled { opacity: .65; cursor: default; }
+  .hint { margin-top: 10px; font-size: 14.5px; font-weight: 700; color: #65a30d; min-height: 20px; }
+
+  /* ---------- листче с късмет ---------- */
+  .fortune-zone { min-height: 128px; margin-top: 16px; display: grid; place-items: start center; }
+  .fortune-slip {
+    position: relative; max-width: 430px; width: 100%;
+    background: linear-gradient(180deg, #ffffff, #f0fdf4);
+    border: 2.5px solid #16a34a; border-radius: 16px;
+    outline: 2px dashed #fca5a5; outline-offset: -9px;
+    padding: 26px 30px 22px;
+    box-shadow: 0 14px 30px rgba(22,101,52,.18);
+    opacity: 0; transform: translateY(16px) rotate(-1.2deg) scale(.96);
+    transition: opacity .45s ease, transform .45s cubic-bezier(.2,1.4,.4,1);
+    pointer-events: none;
+  }
+  .fortune-slip.show { opacity: 1; transform: translateY(0) rotate(-1.2deg) scale(1); pointer-events: auto; }
+  .fortune-slip .thread {
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+    width: 64px; height: 8px; border-radius: 4px;
+    background: repeating-linear-gradient(45deg, #dc2626 0 7px, #ffffff 7px 14px);
+    box-shadow: 0 2px 5px rgba(0,0,0,.2);
+  }
+  .fortune-slip .label { font-size: 13px; font-weight: 900; letter-spacing: .22em; color: #dc2626; text-transform: uppercase; }
+  .fortune-slip .word {
+    font-family: "Marck Script", cursive; font-size: clamp(42px, 11vw, 56px);
+    line-height: 1.15; color: #166534; margin-top: 2px;
+  }
+  .fortune-slip .wish { font-size: 16.5px; font-weight: 700; color: #3f6212; line-height: 1.45; margin-top: 4px; }
+  .fortune-slip .clovers-row { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+  .fortune-slip .clovers-row svg { width: 22px; height: 22px; }
+
+  footer { margin-top: 8px; font-size: 14px; font-weight: 700; color: #84cc16; }
+  footer .note { color: #a3a380; font-weight: 600; font-size: 13px; margin-top: 4px; }
+
+  /* конфети */
+  .confetti { position: fixed; z-index: 50; pointer-events: none; will-change: transform, opacity; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flake, .bulb { animation: none !important; }
+    .countdown-num.pop { animation: none; }
+    .fortune-slip { transition: opacity .2s ease; }
+  }
+</style>
+</head>
+<body>
+
+<div id="snow" aria-hidden="true"></div>
+
+<!-- гирлянда -->
+<svg class="garland" viewBox="-16 0 1232 92" preserveAspectRatio="none" aria-hidden="true">
+  <path id="wire1" d="M2,6 Q300,86 610,26 T1198,10" fill="none" stroke="#15803d" stroke-width="4"/>
+  <path id="wire2" d="M2,2 Q320,58 640,10 T1198,4" fill="none" stroke="#16a34a" stroke-width="3" opacity=".65"/>
+  <g id="bulbs"></g>
+</svg>
+
+<main>
+  <div class="year-badge" aria-label="Нова година 2027">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#clover"/></svg>
+    2027
+    <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#clover"/></svg>
+  </div>
+
+  <h1>Баница <span class="red">с късмети</span></h1>
+  <p class="subtitle">Честита Нова година! Завърти баницата, спри я, когато поискаш, и виж какво ти се пада — <b>всяко парче носи късмет</b>.</p>
+
+  <div class="stage">
+    <div class="cloth" aria-hidden="true"></div>
+
+    <svg class="corner-clover cc1" viewBox="0 0 100 100" aria-hidden="true"><use href="#clover"/></svg>
+    <svg class="corner-clover cc2" viewBox="0 0 100 100" aria-hidden="true"><use href="#clover"/></svg>
+    <svg class="corner-clover cc3" viewBox="0 0 100 100" aria-hidden="true"><use href="#clover"/></svg>
+    <svg class="corner-clover cc4" viewBox="0 0 100 100" aria-hidden="true"><use href="#clover"/></svg>
+    <span class="berry" style="top:34px;left:38px" aria-hidden="true"></span>
+    <span class="berry" style="top:52px;right:34px;width:12px;height:12px" aria-hidden="true"></span>
+    <span class="berry" style="bottom:64px;left:26px;width:12px;height:12px" aria-hidden="true"></span>
+    <span class="berry" style="bottom:52px;right:40px" aria-hidden="true"></span>
+
+    <div class="tray-wrap">
+      <svg id="banitsa" viewBox="0 0 500 520" role="img" aria-label="Вита баница в тава с листчета късмети">
+        <defs>
+          <radialGradient id="trayGrad" cx="42%" cy="36%" r="75%">
+            <stop offset="0%" stop-color="#2f9e5f"/>
+            <stop offset="70%" stop-color="#177245"/>
+            <stop offset="100%" stop-color="#0d4d2c"/>
+          </radialGradient>
+          <radialGradient id="pastryGrad" cx="44%" cy="38%" r="78%">
+            <stop offset="0%" stop-color="#f7d774"/>
+            <stop offset="55%" stop-color="#eeb84e"/>
+            <stop offset="85%" stop-color="#d9932c"/>
+            <stop offset="100%" stop-color="#b96f16"/>
+          </radialGradient>
+          <radialGradient id="shadeGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="78%" stop-color="rgba(120,53,15,0)"/>
+            <stop offset="100%" stop-color="rgba(120,53,15,.38)"/>
+          </radialGradient>
+        </defs>
+
+        <!-- тава -->
+        <circle cx="250" cy="238" r="232" fill="url(#trayGrad)"/>
+        <circle cx="250" cy="238" r="232" fill="none" stroke="#b91c1c" stroke-width="7"/>
+        <circle cx="250" cy="238" r="218" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+        <ellipse cx="168" cy="96" rx="120" ry="42" fill="rgba(255,255,255,.16)" transform="rotate(-24 168 96)"/>
+
+        <!-- въртяща се баница -->
+        <g id="wheel"></g>
+
+        <circle cx="250" cy="238" r="196" fill="url(#shadeGrad)" pointer-events="none"/>
+      </svg>
+    </div>
+
+    <div class="pointer" aria-hidden="true"></div>
+    <div class="plate" aria-hidden="true"></div>
+    <div class="countdown" id="countdown" aria-live="polite" aria-atomic="true">
+      <span class="countdown-num" id="countdownNum"></span>
+    </div>
+  </div>
+
+  <button class="btn" id="spinBtn" type="button">🍀 Завърти баницата</button>
+  <div class="hint" id="hint">или докосни самата баница</div>
+
+  <div class="fortune-zone">
+    <div class="fortune-slip" id="slip" role="status" aria-live="polite">
+      <div class="thread" aria-hidden="true"></div>
+      <div class="label">Твоят късмет за 2027</div>
+      <div class="word" id="slipWord"></div>
+      <div class="wish" id="slipWish"></div>
+      <div class="clovers-row" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><use href="#clover"/></svg>
+        <svg viewBox="0 0 100 100"><use href="#clover-red"/></svg>
+        <svg viewBox="0 0 100 100"><use href="#clover"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Да е здрава, мирна и берекетна годината!
+    <div class="note">23 парчета, 23 късмета — всяко листче носи и усмивка.</div>
+  </footer>
+</main>
+
+<!-- детелинки (символи) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="clover" viewBox="0 0 100 100">
+      <path d="M50 56 Q47 80 36 95" fill="none" stroke="#15803d" stroke-width="6" stroke-linecap="round"/>
+      <g fill="#22c55e" stroke="#15803d" stroke-width="3">
+        <circle cx="34" cy="32" r="19"/>
+        <circle cx="66" cy="32" r="19"/>
+        <circle cx="34" cy="60" r="19"/>
+        <circle cx="66" cy="60" r="19"/>
+      </g>
+      <g fill="#86efac" opacity=".8">
+        <circle cx="28" cy="26" r="6"/><circle cx="60" cy="26" r="6"/>
+        <circle cx="28" cy="54" r="6"/><circle cx="60" cy="54" r="6"/>
+      </g>
+      <circle cx="50" cy="46" r="5" fill="#dcfce7"/>
+    </symbol>
+    <symbol id="clover-red" viewBox="0 0 100 100">
+      <path d="M50 56 Q47 80 36 95" fill="none" stroke="#991b1b" stroke-width="6" stroke-linecap="round"/>
+      <g fill="#ef4444" stroke="#991b1b" stroke-width="3">
+        <circle cx="34" cy="32" r="19"/>
+        <circle cx="66" cy="32" r="19"/>
+        <circle cx="34" cy="60" r="19"/>
+        <circle cx="66" cy="60" r="19"/>
+      </g>
+      <g fill="#fca5a5" opacity=".85">
+        <circle cx="28" cy="26" r="6"/><circle cx="60" cy="26" r="6"/>
+        <circle cx="28" cy="54" r="6"/><circle cx="60" cy="54" r="6"/>
+      </g>
+      <circle cx="50" cy="46" r="5" fill="#fee2e2"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+(function () {
+  "use strict";
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var CX = 250, CY = 238, R = 196;
+  var PIECES = 23;
+
+  /* 23 класически късмета с нотка хумор */
+  var FORTUNES = [
+    { word: "Здраве",          wish: "Да си здрав като дрян — и да ходиш на лекар само за компания." },
+    { word: "Любов",           wish: "Сърцето ти да е пълно, а хладилникът — още по-пълен, за всеки случай." },
+    { word: "Успех",           wish: "Всичко да ти върви по вода — без да се налага да плуваш срещу течението." },
+    { word: "Пари",            wish: "Парите да влизат през вратата, а разходите да не знаят адреса ти." },
+    { word: "Пътуване",        wish: "Да обиколиш света и да се върнеш точно навреме за баницата догодина." },
+    { word: "Щастие",          wish: "Всеки ден по един малък празник — и нито един понеделник да не го разваля." },
+    { word: "Късмет",          wish: "Детелинката е с теб: дори изгубените ключове ще се намират на първото място, където погледнеш." },
+    { word: "Нови приятели",   wish: "Добри хора да влязат в живота ти — и да носят пиене." },
+    { word: "Спокойствие",     wish: "Мир в душата, ред в мислите и съседи, които не местят мебели в 23:00." },
+    { word: "Радост",          wish: "Смехът да не слиза от лицето ти, освен за кратка дрямка." },
+    { word: "Берекет",         wish: "Трапезата винаги да е пълна, гостите — чести, а чиниите да ги мие някой друг." },
+    { word: "Изненада",        wish: "Нещо хубаво те чака, когато най-малко очакваш — спокойно, не е сметка." },
+    { word: "Дом",             wish: "Домът ти да е топъл и пълен с хора — и винаги да мирише на прясно изпечени курабийки." },
+    { word: "Кариера",         wish: "Работата да те цени, шефът да те хвали, а заплатата да не закъснява нито веднъж." },
+    { word: "Сбъдната мечта",  wish: "Една голяма мечта да се сбъдне — и да не се налага да я обясняваш на роднините три пъти." },
+    { word: "Мир",             wish: "Мир у дома и в сърцето — и дистанционното винаги да е при теб." },
+    { word: "Дълголетие",      wish: "Дълъг живот и младежки дух — свещичките на тортата да станат пожароопасни от брой." },
+    { word: "Мъдрост",         wish: "Мъдрост за важните решения и късмет за останалите — обикновено е обратното." },
+    { word: "Нова придобивка", wish: "Нещо ново и хубаво влиза в дома ти — и този път ще има къде да го сложиш." },
+    { word: "Учение",          wish: "Щеш не щеш, пак ще учиш и ще растеш — годината няма да те остави на мира, но ще си струва." },
+    { word: "Нова кола",       wish: "Нова кола пред дома, пълен резервоар и нито една драскотина — дори от пазарски колички." },
+    { word: "Нова къща",       wish: "Нова къща с просторни стаи, слънчев двор и съседи, които носят баница, а не оплаквания." },
+    { word: "Паричката",       wish: "Паричката е при теб! Богатството идва — баницата вече е инвестирала в теб." }
+  ];
+
+  function el(name, attrs) {
+    var n = document.createElementNS(SVGNS, name);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  }
+  function polar(r, deg) {
+    var a = (deg - 90) * Math.PI / 180;
+    return [CX + r * Math.cos(a), CY + r * Math.sin(a)];
+  }
+  /* детерминиран „случаен“ генератор, за да изглежда баницата еднакво всеки път */
+  var seed = 2027;
+  function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+
+  /* ---------- построяване на баницата ---------- */
+  var wheel = document.getElementById("wheel");
+  var wedges = [], papers = [];
+  var step = 360 / PIECES;
+  var fills = ["#f2c14e", "#eeb84e", "#f5c95c", "#eaa93c"];
+
+  for (var i = 0; i < PIECES; i++) {
+    var a0 = i * step, a1 = a0 + step;
+    var p0 = polar(R, a0), p1 = polar(R, a1);
+    var wedge = el("path", {
+      d: "M" + CX + "," + CY + " L" + p0[0].toFixed(1) + "," + p0[1].toFixed(1) +
+         " A" + R + "," + R + " 0 0 1 " + p1[0].toFixed(1) + "," + p1[1].toFixed(1) + " Z",
+      fill: fills[i % fills.length],
+      stroke: "rgba(255,240,200,.55)", "stroke-width": "2.5", "stroke-linejoin": "round",
+      "class": "wedge"
+    });
+    wheel.appendChild(wedge);
+    wedges.push(wedge);
+  }
+
+  /* вити кори — спирала от дъги */
+  for (var ring = 0; ring < 6; ring++) {
+    var rr = 34 + ring * 30;
+    var d = "";
+    for (var s = 0; s <= 72; s++) {
+      var ang = s * 5 + ring * 14;
+      var wob = Math.sin((ang + ring * 40) * Math.PI / 180) * 4;
+      var pt = polar(rr + wob, ang);
+      d += (s === 0 ? "M" : "L") + pt[0].toFixed(1) + "," + pt[1].toFixed(1);
+    }
+    wheel.appendChild(el("path", {
+      d: d, fill: "none",
+      stroke: ring % 2 ? "rgba(146,64,14,.42)" : "rgba(255,243,199,.65)",
+      "stroke-width": ring % 2 ? 7 : 5, "stroke-linecap": "round"
+    }));
+  }
+
+  /* запечени петънца */
+  for (var b = 0; b < 90; b++) {
+    var ba = rnd() * 360, br = 18 + Math.sqrt(rnd()) * (R - 34);
+    var bp = polar(br, ba);
+    wheel.appendChild(el("ellipse", {
+      cx: bp[0].toFixed(1), cy: bp[1].toFixed(1),
+      rx: (4 + rnd() * 13).toFixed(1), ry: (3 + rnd() * 8).toFixed(1),
+      fill: rnd() > .5 ? "rgba(180,83,9,.30)" : "rgba(254,243,199,.5)",
+      transform: "rotate(" + (rnd() * 180).toFixed(0) + " " + bp[0].toFixed(1) + " " + bp[1].toFixed(1) + ")"
+    }));
+  }
+
+  /* център — розетка */
+  wheel.appendChild(el("circle", { cx: CX, cy: CY, r: 30, fill: "#e8a33d", stroke: "#fff7e0", "stroke-width": 4 }));
+  wheel.appendChild(el("circle", { cx: CX, cy: CY, r: 17, fill: "#f5c95c", stroke: "rgba(146,64,14,.45)", "stroke-width": 3 }));
+
+  /* листчета на клечки с червен конец — по едно на парче */
+  for (var j = 0; j < PIECES; j++) {
+    var mid = j * step + step / 2;
+    var base = polar(R - 62, mid);
+    var tip = polar(R - 14, mid);
+    var g = el("g", { "class": "slip-paper" });
+    g.appendChild(el("line", {
+      x1: base[0], y1: base[1], x2: tip[0], y2: tip[1],
+      stroke: "#92400e", "stroke-width": 4, "stroke-linecap": "round"
+    }));
+    var paper = el("g", { transform: "translate(" + tip[0].toFixed(1) + " " + tip[1].toFixed(1) + ") rotate(" + mid.toFixed(1) + ")" });
+    paper.appendChild(el("rect", {
+      x: -17, y: -26, width: 34, height: 29, rx: 5,
+      fill: "#ffffff", stroke: j % 2 ? "#16a34a" : "#dc2626", "stroke-width": 3
+    }));
+    paper.appendChild(el("rect", {
+      x: -17, y: -7, width: 34, height: 5,
+      fill: j % 2 ? "#dc2626" : "#16a34a"
+    }));
+    var use = el("use", { href: j % 2 ? "#clover" : "#clover-red", x: -9, y: -25, width: 18, height: 18 });
+    paper.appendChild(use);
+    g.appendChild(paper);
+    wheel.appendChild(g);
+    papers.push(g);
+  }
+
+  /* ---------- гирлянда: лампички по жицата ---------- */
+  var bulbsG = document.getElementById("bulbs");
+  var bulbColors = ["#dc2626", "#22c55e", "#f59e0b", "#ffffff", "#16a34a", "#ef4444"];
+  ["wire1", "wire2"].forEach(function (id, wi) {
+    var wire = document.getElementById(id);
+    var len = wire.getTotalLength();
+    var count = wi === 0 ? 17 : 13;
+    for (var k = 0; k < count; k++) {
+      var pt = wire.getPointAtLength(len * (k + 0.5) / count);
+      var color = bulbColors[(k + wi * 3) % bulbColors.length];
+      var bg = el("g", { "class": "bulb" });
+      bg.style.animationDelay = ((k * 0.37 + wi * 0.8) % 1.6).toFixed(2) + "s";
+      bg.appendChild(el("line", { x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y + 9, stroke: "#14532d", "stroke-width": 3 }));
+      bg.appendChild(el("circle", { cx: pt.x, cy: pt.y + 19, r: 10, fill: color, opacity: .28 }));
+      bg.appendChild(el("circle", { cx: pt.x, cy: pt.y + 19, r: 6.5, fill: color, stroke: "rgba(20,83,45,.35)", "stroke-width": 1.5 }));
+      bg.appendChild(el("circle", { cx: pt.x - 2, cy: pt.y + 16.5, r: 2, fill: "#fff", opacity: .9 }));
+      bulbsG.appendChild(bg);
+    }
+  });
+
+  /* ---------- сняг ---------- */
+  var snow = document.getElementById("snow");
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduceMotion) {
+    for (var f = 0; f < 42; f++) {
+      var fl = document.createElement("span");
+      fl.className = "flake";
+      var size = 3 + Math.random() * 6;
+      fl.style.width = fl.style.height = size.toFixed(1) + "px";
+      fl.style.left = (Math.random() * 97).toFixed(1) + "%";
+      fl.style.opacity = (0.45 + Math.random() * 0.55).toFixed(2);
+      fl.style.setProperty("--drift", ((Math.random() - 0.5) * 90).toFixed(0) + "px");
+      fl.style.animationDuration = (7 + Math.random() * 8).toFixed(1) + "s";
+      fl.style.animationDelay = (-Math.random() * 12).toFixed(1) + "s";
+      snow.appendChild(fl);
+    }
+  }
+
+  /* ---------- въртене ---------- */
+  var btn = document.getElementById("spinBtn");
+  var hint = document.getElementById("hint");
+  var slip = document.getElementById("slip");
+  var slipWord = document.getElementById("slipWord");
+  var slipWish = document.getElementById("slipWish");
+  var countdown = document.getElementById("countdown");
+  var countdownNum = document.getElementById("countdownNum");
+
+  var angle = 0;          /* текущ ъгъл на баницата */
+  var velocity = 0;       /* градуси в секунда */
+  var state = "idle";     /* idle | spinning | stopping | countdown */
+  var lastT = null;
+  var winnerIdx = -1;
+  var countdownTimers = [];
+
+  function applyAngle() {
+    wheel.setAttribute("transform", "rotate(" + angle.toFixed(2) + " " + CX + " " + CY + ")");
+  }
+  applyAngle();
+
+  function clearWinner() {
+    if (winnerIdx >= 0) {
+      wedges[winnerIdx].classList.remove("winner");
+      papers[winnerIdx].classList.remove("winner");
+      winnerIdx = -1;
+    }
+  }
+
+  function startSpin() {
+    countdownTimers.forEach(clearTimeout);
+    countdownTimers = [];
+    countdown.classList.remove("show");
+    countdownNum.textContent = "";
+    clearWinner();
+    slip.classList.remove("show");
+    state = "spinning";
+    velocity = Math.max(velocity, 260);
+    btn.textContent = "✋ Спри!";
+    btn.classList.add("spinning");
+    hint.textContent = "върти се… спри я, когато усетиш, че е моментът";
+    lastT = null;
+    requestAnimationFrame(tick);
+  }
+
+  function stopSpin() {
+    if (state !== "spinning") return;
+    state = "stopping";
+    btn.disabled = true;
+    btn.textContent = "🍀 …";
+    hint.textContent = "баницата се успокоява…";
+  }
+
+  function tick(t) {
+    if (lastT === null) lastT = t;
+    var dt = Math.min((t - lastT) / 1000, 0.05);
+    lastT = t;
+
+    if (state === "spinning") {
+      velocity = Math.min(velocity + 420 * dt, 540);
+    } else if (state === "stopping") {
+      velocity -= (150 + velocity * 0.85) * dt;
+      if (velocity <= 6) {
+        velocity = 0;
+        applyAngle();
+        startCountdown();
+        return;
+      }
+    } else {
+      return;
+    }
+    angle = (angle + velocity * dt) % 360;
+    applyAngle();
+    requestAnimationFrame(tick);
+  }
+
+  /* 3-секунден таймер 3-2-1 върху тавата, преди да се покаже късметът */
+  function startCountdown() {
+    state = "countdown";
+    btn.disabled = true;
+    btn.textContent = "🍀 …";
+    hint.textContent = "приготви се… късметът идва!";
+    countdown.classList.add("show");
+
+    function showNumber(n) {
+      countdownNum.textContent = n;
+      countdownNum.classList.remove("pop");
+      void countdownNum.offsetWidth; /* рестартира анимацията */
+      countdownNum.classList.add("pop");
+    }
+    showNumber(3);
+    countdownTimers.push(setTimeout(function () { showNumber(2); }, 1000));
+    countdownTimers.push(setTimeout(function () { showNumber(1); }, 2000));
+    countdownTimers.push(setTimeout(function () {
+      countdownTimers = [];
+      finish();
+    }, 3000));
+  }
+
+  function finish() {
+    state = "idle";
+    countdown.classList.remove("show");
+    countdownNum.classList.remove("pop");
+    countdownNum.textContent = "";
+    /* парчето пред чинийката: долната точка е на 180° в нашата полярна система */
+    var atBottom = ((180 - angle) % 360 + 360) % 360;
+    winnerIdx = Math.floor(atBottom / step) % PIECES;
+    wedges[winnerIdx].classList.add("winner");
+    papers[winnerIdx].classList.add("winner");
+
+    var fortune = FORTUNES[winnerIdx];
+    slipWord.textContent = fortune.word;
+    slipWish.textContent = fortune.wish;
+    slip.classList.add("show");
+
+    btn.disabled = false;
+    btn.classList.remove("spinning");
+    btn.textContent = "🍀 Завърти пак";
+    hint.textContent = "парчето пред чинийката е твоето";
+    confetti();
+  }
+
+  /* ---------- конфети от детелинки и листчета ---------- */
+  function confetti() {
+    if (reduceMotion) return;
+    var stage = document.querySelector(".stage").getBoundingClientRect();
+    var cx = stage.left + stage.width / 2;
+    var cy = stage.top + stage.height * 0.72;
+    var colors = ["#22c55e", "#dc2626", "#ffffff", "#f59e0b", "#16a34a"];
+    for (var n = 0; n < 46; n++) {
+      var piece = document.createElement("div");
+      piece.className = "confetti";
+      var isClover = n % 3 === 0;
+      var size = isClover ? 20 + Math.random() * 14 : 7 + Math.random() * 7;
+      piece.style.left = cx + "px";
+      piece.style.top = cy + "px";
+      piece.style.width = size + "px";
+      piece.style.height = size + "px";
+      if (isClover) {
+        piece.innerHTML = '<svg viewBox="0 0 100 100" width="100%" height="100%"><use href="' +
+          (n % 2 ? "#clover" : "#clover-red") + '"/></svg>';
+      } else {
+        piece.style.background = colors[n % colors.length];
+        piece.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+        if (colors[n % colors.length] === "#ffffff") piece.style.boxShadow = "0 0 0 1.5px #bbf7d0";
+      }
+      document.body.appendChild(piece);
+      var dx = (Math.random() - 0.5) * 420;
+      var dy = -(90 + Math.random() * 240);
+      var fall = 260 + Math.random() * 220;
+      var rot = (Math.random() - 0.5) * 720;
+      var anim = piece.animate([
+        { transform: "translate(-50%,-50%) rotate(0deg)", opacity: 1 },
+        { transform: "translate(calc(-50% + " + (dx * 0.7) + "px), calc(-50% + " + dy + "px)) rotate(" + (rot * 0.6) + "deg)", opacity: 1, offset: 0.45 },
+        { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + (dy + fall) + "px)) rotate(" + rot + "deg)", opacity: 0 }
+      ], { duration: 1500 + Math.random() * 900, easing: "cubic-bezier(.2,.7,.4,1)" });
+      anim.onfinish = (function (p) { return function () { p.remove(); }; })(piece);
+    }
+  }
+
+  btn.addEventListener("click", function () {
+    if (state === "idle") startSpin();
+    else if (state === "spinning") stopSpin();
+  });
+  document.getElementById("banitsa").addEventListener("click", function () {
+    if (state === "idle") startSpin();
+    else if (state === "spinning") stopSpin();
+  });
+})();
+</script>
+</body>
+</html>
